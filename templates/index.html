@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioRisk | Cardiovascular Disease Risk Analysis</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                    <span>CardioRisk</span>
+                </div>
+                <button class="mobile-toggle" id="sidebarClose"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-target="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#analysis" class="nav-item" data-target="analysis">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Data Analysis</span>
+                </a>
+                <a href="#performance" class="nav-item" data-target="performance">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Model Performance</span>
+                </a>
+                <a href="#feature-importance" class="nav-item" data-target="feature-importance">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Feature Importance</span>
+                </a>
+                <a href="#prediction" class="nav-item" data-target="prediction">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <span>Risk Prediction</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Educational & Research Tool</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Mobile Bar -->
+            <header class="top-bar">
+                <button class="mobile-toggle" id="sidebarOpen"><i class="fa-solid fa-bars"></i></button>
+                <div class="page-title-badge">Framingham Heart Study ML Analysis</div>
+            </header>
+
+            <!-- Notification Banner -->
+            <div id="alertBanner" class="alert-banner hidden"></div>
+
+            <!-- SECTION 1: DASHBOARD / HOME -->
+            <section id="dashboard" class="view-section active">
+                <div class="section-header">
+                    <h2>Cardiovascular Disease Risk Analysis</h2>
+                    <p class="subtitle">Machine learning-based cardiovascular risk assessment using the Framingham Heart Study dataset.</p>
+                </div>
+
+                <!-- Dataset Statistics Cards -->
+                <div class="grid-layout grid-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-blue"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Total Patients</span>
+                            <h3 id="statTotalPatients">--</h3>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-teal"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Number of Features</span>
+                            <h3 id="statTotalFeatures">--</h3>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-red"><i class="fa-solid fa-heart-circle-bolt"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">CHD Cases</span>
+                            <h3 id="statChdCases">--</h3>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-green"><i class="fa-solid fa-shield-heart"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Non-CHD Cases</span>
+                            <h3 id="statNonChdCases">--</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dataset Preview Row -->
+                <div class="mt-4">
+                    <!-- Data Preview Card -->
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <h3><i class="fa-solid fa-table"></i> Dataset Preview (First 15 Rows)</h3>
+                            <input type="text" id="tableSearchInput" placeholder="Search rows..." class="form-control-sm">
+                        </div>
+                        <div class="card-body scrollable-x max-h-350">
+                            <table class="data-table" id="previewTable">
+                                <thead id="previewThead">
+                                    <!-- Dynamic headers -->
+                                </thead>
+                                <tbody id="previewTbody">
+                                    <tr><td class="text-center">Loading dataset preview...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: DATA ANALYSIS -->
+            <section id="analysis" class="view-section">
+                <div class="section-header">
+                    <h2>Exploratory Data Analysis</h2>
+                    <p class="subtitle">Dynamic distributions and correlations across demographic, behavioral, and clinical health parameters.</p>
+                </div>
+
+                <!-- 10 Feature Distributions Grid -->
+                <div class="grid-layout grid-3">
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Age Distribution</h4></div>
+                        <div class="card-body"><canvas id="chartAge"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Gender Distribution</h4></div>
+                        <div class="card-body"><canvas id="chartGender"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Smoking Status</h4></div>
+                        <div class="card-body"><canvas id="chartSmoking"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Diabetes Prevalence</h4></div>
+                        <div class="card-body"><canvas id="chartDiabetes"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>10-Year CHD Outcome</h4></div>
+                        <div class="card-body"><canvas id="chartChd"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Total Cholesterol (mg/dL)</h4></div>
+                        <div class="card-body"><canvas id="chartCholesterol"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Systolic Blood Pressure (mmHg)</h4></div>
+                        <div class="card-body"><canvas id="chartSysBP"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Body Mass Index (BMI)</h4></div>
+                        <div class="card-body"><canvas id="chartBMI"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Heart Rate (bpm)</h4></div>
+                        <div class="card-body"><canvas id="chartHeartRate"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="grid-layout grid-2 mt-4">
+                    <div class="card chart-card">
+                        <div class="card-header"><h4>Glucose Distribution (mg/dL)</h4></div>
+                        <div class="card-body"><canvas id="chartGlucose"></canvas></div>
+                    </div>
+                    <!-- Correlation Matrix Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Feature Correlation Heatmap</h3>
+                            <p class="card-desc">Correlation between demographic, behavioral, and clinical variables.</p>
+                        </div>
+                        <div class="card-body scrollable-x">
+                            <div id="correlationHeatmap" class="heatmap-table-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: MODEL PERFORMANCE -->
+            <section id="performance" class="view-section">
+                <div class="section-header">
+                    <h2>Model Performance & Evaluation</h2>
+                    <p class="subtitle">Evaluated on a 25% stratified test split. Balanced accuracy accounts for class imbalance; Brier score measures probability error (lower is better).</p>
+                    <p class="subtitle" id="calibrationSummary">Comparing mean predicted risk with the held-out event rate.</p>
+                </div>
+
+                <!-- Dynamic Metrics Cards -->
+                <div class="grid-layout grid-4">
+                    <div class="card metric-card">
+                        <span class="metric-label">Accuracy</span>
+                        <h3 id="metricAccuracy" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">Balanced Accuracy</span>
+                        <h3 id="metricBalancedAccuracy" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">Precision</span>
+                        <h3 id="metricPrecision" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">Recall</span>
+                        <h3 id="metricRecall" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">F1 Score</span>
+                        <h3 id="metricF1" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">ROC - AUC</span>
+                        <h3 id="metricRocAuc" class="metric-val">--</h3>
+                    </div>
+                    <div class="card metric-card">
+                        <span class="metric-label">Brier Score (lower is better)</span>
+                        <h3 id="metricBrier" class="metric-val">--</h3>
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix & ROC Curve Row -->
+                <div class="grid-layout grid-2 mt-4">
+                    <!-- Confusion Matrix Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-table-cells"></i> Confusion Matrix</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="cm-grid">
+                                <div class="cm-corner"></div>
+                                <div class="cm-header-col">Predicted Negative</div>
+                                <div class="cm-header-col">Predicted Positive</div>
+
+                                <div class="cm-header-row">Actual Negative</div>
+                                <div class="cm-cell cm-tn">
+                                    <span class="cm-title">True Negative (TN)</span>
+                                    <h3 id="cmTN">--</h3>
+                                </div>
+                                <div class="cm-cell cm-fp">
+                                    <span class="cm-title">False Positive (FP)</span>
+                                    <h3 id="cmFP">--</h3>
+                                </div>
+
+                                <div class="cm-header-row">Actual Positive</div>
+                                <div class="cm-cell cm-fn">
+                                    <span class="cm-title">False Negative (FN)</span>
+                                    <h3 id="cmFN">--</h3>
+                                </div>
+                                <div class="cm-cell cm-tp">
+                                    <span class="cm-title">True Positive (TP)</span>
+                                    <h3 id="cmTP">--</h3>
+                                </div>
+                            </div>
+
+                            <div class="cm-explanation mt-3">
+                                <ul>
+                                    <li><strong>True Negative:</strong> Correctly predicted no-CHD cases.</li>
+                                    <li><strong>False Positive:</strong> Predicted CHD when actual label was no CHD.</li>
+                                    <li><strong>False Negative:</strong> Actual CHD case predicted as no CHD.</li>
+                                    <li><strong>True Positive:</strong> Correctly predicted CHD case.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROC Curve Card -->
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <h3><i class="fa-solid fa-chart-line"></i> ROC Curve</h3>
+                            <span class="badge badge-primary" id="rocBadge">ROC-AUC: --</span>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="chartRocCurve"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: FEATURE IMPORTANCE -->
+            <section id="feature-importance" class="view-section">
+                <div class="section-header">
+                    <h2>Model Feature Importance</h2>
+                    <p class="subtitle">Ranks standardized logistic-regression coefficient magnitudes; this ranking does not establish medical causation.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-ol"></i> Feature Importance Ranking</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container-large">
+                            <canvas id="chartFeatureImportance"></canvas>
+                        </div>
+                        <div class="alert alert-info mt-4">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Importance reflects the magnitude of each standardized model coefficient. It does not establish medical causation.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: RISK PREDICTION -->
+            <section id="prediction" class="view-section">
+                <div class="section-header">
+                    <h2>Cardiovascular Risk Prediction</h2>
+                    <p class="subtitle">Enter patient information to estimate the model's predicted probability of a 10-year CHD outcome.</p>
+                </div>
+
+                <div class="grid-layout grid-2">
+                    <!-- Form Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-user-pen"></i> Patient Assessment Form</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="predictionForm" class="patient-form">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="male">Gender</label>
+                                        <select id="male" name="male" class="form-control" required>
+                                            <option value="0">Female</option>
+                                            <option value="1">Male</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="age">Age (20-100 years)</label>
+                                        <input type="number" id="age" name="age" class="form-control" min="20" max="100" value="50" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="education">Education Level</label>
+                                        <select id="education" name="education" class="form-control" required>
+                                            <option value="1">Some High School</option>
+                                            <option value="2">High School / GED</option>
+                                            <option value="3">Some College / Vocational</option>
+                                            <option value="4">College Degree</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="currentSmoker">Current Smoker</label>
+                                        <select id="currentSmoker" name="currentSmoker" class="form-control" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="cigsPerDay">Cigarettes Per Day (0-100)</label>
+                                        <input type="number" id="cigsPerDay" name="cigsPerDay" class="form-control" min="0" max="100" value="0" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="BPMeds">BP Medication</label>
+                                        <select id="BPMeds" name="BPMeds" class="form-control" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="prevalentStroke">Prevalent Stroke</label>
+                                        <select id="prevalentStroke" name="prevalentStroke" class="form-control" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="prevalentHyp">Prevalent Hypertension</label>
+                                        <select id="prevalentHyp" name="prevalentHyp" class="form-control" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="diabetes">Diabetes</label>
+                                        <select id="diabetes" name="diabetes" class="form-control" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="totChol">Total Cholesterol (mg/dL)</label>
+                                        <input type="number" id="totChol" name="totChol" class="form-control" min="100" max="600" value="210" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="sysBP">Systolic BP (mmHg)</label>
+                                        <input type="number" id="sysBP" name="sysBP" class="form-control" min="70" max="250" value="130" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="diaBP">Diastolic BP (mmHg)</label>
+                                        <input type="number" id="diaBP" name="diaBP" class="form-control" min="40" max="150" value="80" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="BMI">BMI (10-60)</label>
+                                        <input type="number" step="0.1" id="BMI" name="BMI" class="form-control" min="10" max="60" value="25.5" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="heartRate">Heart Rate (30-220 bpm)</label>
+                                        <input type="number" id="heartRate" name="heartRate" class="form-control" min="30" max="220" value="75" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="glucose">Glucose (40-500 mg/dL)</label>
+                                        <input type="number" id="glucose" name="glucose" class="form-control" min="40" max="500" value="82" required>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block mt-4" id="predictBtn">
+                                    <i class="fa-solid fa-calculator"></i> Analyze Risk
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Result Output Card -->
+                    <div class="card result-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-square-poll-vertical"></i> Assessment Result</h3>
+                        </div>
+                        <div class="card-body flex-center flex-column" id="resultCardBody">
+                            <div class="placeholder-state text-center" id="resultPlaceholder">
+                                <i class="fa-solid fa-heart-pulse placeholder-icon"></i>
+                                <h4>No Patient Assessment Run</h4>
+                                <p>Fill out patient clinical details and click "Analyze Risk" to receive the model's 10-year CHD probability assessment.</p>
+                            </div>
+
+                            <div class="result-display hidden" id="resultDisplay">
+                                <span class="result-label">Predicted 10-Year CHD Probability</span>
+                                <h1 class="result-percentage" id="resultPercentage">0%</h1>
+                                
+                                <div class="risk-badge" id="riskBadge">Low Risk</div>
+
+                                <div class="result-meta mt-3">
+                                    <div class="meta-item">
+                                        <span class="meta-key">Model Algorithm:</span>
+                                        <span class="meta-val">Logistic Regression</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-key">Evaluation Outcome:</span>
+                                        <span class="meta-val">10-Year CHD Event Probability</span>
+                                    </div>
+                                </div>
+
+                                <div class="medical-disclaimer mt-4">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <p><strong>Educational / Research Use Only</strong><br>
+                                    This prediction is generated by a machine learning model for educational and research purposes. It should not be used as a medical diagnosis. Consult a qualified healthcare professional for medical advice.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
